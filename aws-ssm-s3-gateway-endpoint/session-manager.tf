@@ -51,34 +51,6 @@ resource "aws_security_group" "session_manager_sg" {
   description = "Security group for Session Manager access"
   vpc_id      = aws_vpc.frontend_vpc.id
 
-  # # Outbound rules for Session Manager
-  # egress {
-  #   from_port = 443
-  #   to_port   = 443
-  #   protocol  = "tcp"
-  #   # it works, but it is less secure: it gives the EC2 instance the ability to reach any IP on the internet, not just AWS SSM endpoints.
-  #   # The recommended practice is least privilege: restrict outbound traffic to only the necessary destination IPs or endpoint security group for SSM connectivity.
-  #   # cidr_blocks = ["0.0.0.0/0"]
-  #   security_groups = [aws_security_group.vpc_endpoint_sg.id]
-  #   description     = "HTTPS outbound for Session Manager"
-  # }
-
-  #   egress {
-  #     from_port   = 80
-  #     to_port     = 80
-  #     protocol    = "tcp"
-  #     cidr_blocks = ["0.0.0.0/0"]
-  #     description = "HTTP outbound for package updates"
-  #   }
-
-  #   egress {
-  #     from_port   = 443
-  #     to_port     = 443
-  #     protocol    = "tcp"
-  #     cidr_blocks = ["0.0.0.0/0"]
-  #     description = "HTTPS outbound for package updates"
-  #   }
-
   tags = {
     Name        = "${var.frontend_prefix}-session-manager-sg"
     environment = var.frontend_environment
@@ -97,6 +69,21 @@ resource "aws_vpc_security_group_egress_rule" "session_manager_https_egress" {
 
   tags = {
     Name        = "${var.frontend_prefix}-session-manager-https-egress"
+    environment = var.frontend_environment
+  }
+}
+
+# Egress rule for HTTPS traffic to S3 (for SSM Agent download via S3 Gateway Endpoint)
+resource "aws_vpc_security_group_egress_rule" "session_manager_s3_https_egress" {
+  security_group_id = aws_security_group.session_manager_sg.id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 443
+  to_port           = 443
+  ip_protocol       = "tcp"
+  description       = "HTTPS outbound for S3 access via Gateway Endpoint"
+
+  tags = {
+    Name        = "${var.frontend_prefix}-session-manager-s3-https-egress"
     environment = var.frontend_environment
   }
 }

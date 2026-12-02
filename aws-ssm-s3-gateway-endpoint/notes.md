@@ -78,22 +78,54 @@ $ ip addr
        valid_lft 2494sec preferred_lft 2494sec
     inet6 fe80::409:dcff:feb6:8b27/64 scope link 
        valid_lft forever preferred_lft forever
+
+$ sudo snap list amazon-ssm-agent
+Name              Version     Rev    Tracking         Publisher  Notes
+amazon-ssm-agent  3.3.2299.0  11797  latest/stable/…  aws✓       classic
 ```
 
+### SSM Agent installer files locations
+* [How to install SSM Agent at launch](https://repost.aws/knowledge-center/install-ssm-agent-ec2-linux)
+* On Ubuntu Server 16.04 LTS 64-bit (Snap), 18.04, 20.04, 22.04 LTS, 23.10, 24.04 LTS, 24.0, and 25.04, SSM Agent installer files, including agent binaries and config files, are stored in the following directory: `/snap/amazon-ssm-agent/current/`. 
 
-SCP with SSM using a new SSH key
+* If you make changes to any configuration files in this directory, then you must copy these files from the `/snap directory to the /etc/amazon/ssm/ directory`. Log and library files haven't changed (/var/lib/amazon/ssm, /var/log/amazon/ssm).
 
-Host private-ec2
-    HostName i-01431704f0f4b309a
-    User ubuntu
-    IdentityFile ~/.ssh/ssm-transfer
-    IdentitiesOnly yes
-    ProxyCommand sh -c "aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p --region ap-southeast-1 --profile aws-master"
-    
-## Architecture
+* On Ubuntu Server 18.04, 20.04, 22.04 LTS, 23.10, 24.04 LTS, 24.0, and 25.04, we recommend you only use Snaps.
 
-![Architecture diagram](assets/architecture.excalidraw.png)
+### How to Verify SSM Agent Availability from your laptop
+* `aws s3 ls s3://amazon-ssm-ap-southeast-1/latest/ --region ap-southeast-1`
+```
+aws s3 ls s3://amazon-ssm-ap-southeast-1/latest/debian_amd64/ --region ap-southeast-1
+2025-09-11 01:12:16       5701 amazon-ssm-agent.assert
+2025-09-11 01:12:16   35994120 amazon-ssm-agent.deb
+2015-12-24 03:07:07        243 amazon-ssm-agent.deb.2015-12-15T18_07_02.851Z
+2025-09-11 01:12:16        595 amazon-ssm-agent.deb.sig
+2025-09-11 01:12:15   29114368 amazon-ssm-agent.snap
+2025-09-11 01:12:16       3123 install-deb.sh
+2015-12-24 03:07:08        243 install-deb.sh.2015-12-15T18_07_06.816Z
+2025-09-11 01:12:16       2050 install-snap.sh
+2025-09-11 01:12:16   12012888 ssm-setup-cli
+2025-09-11 01:12:16        595 ssm-setup-cli.sig
+```
 
-### References & Links
-- https://link.excalidraw.com/l/A9XxBZpkel9/1MQEr14EO70
-- https://gitlab.com/sailinnthu/aws-ssm-sessionmanager-demo/-/blob/main/fe-private-instances.tf?ref_type=heads
+### Gateway endpoints for Amazon S3
+
+* Gateway VPC endpoints provide reliable connectivity to Amazon S3 and DynamoDB without requiring an internet gateway or a NAT device for your VPC. Gateway endpoints do not use AWS PrivateLink, unlike other types of VPC endpoints.
+
+* [Types of VPC endpoints for Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html#types-of-vpc-endpoints-for-s3)
+    * Gateway endpoints for Amazon S3 (Not billed)
+    * Interface endpoints for Amazon S3 (Billed)
+
+* Gateway endpoints for Amazon S3
+    * Use Route Table entries to redirect S3 traffic
+    * Do NOT use AWS PrivateLink
+    * NO Private Hosted Zones
+    * Uses public S3 DNS names
+    * Cost: Free
+
+* Interface endpoints for Amazon S3
+    * Use Private DNS (Private Hosted Zones) via Route53
+    * Use AWS PrivateLink
+    * Cost: Billed
+
+* To explore further: [VPC Endpoint Strategy for Amazon S3](https://aws.amazon.com/blogs/architecture/choosing-your-vpc-endpoint-strategy-for-amazon-s3/)
