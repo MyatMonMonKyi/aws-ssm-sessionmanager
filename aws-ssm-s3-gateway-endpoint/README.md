@@ -22,7 +22,7 @@ This project provides a complete infrastructure-as-code solution for:
     * S3 Gateway Endpoint works through route table entries to direct S3 traffic through AWS backbone
 
 
-![Architecture diagram](assets/Architecture.excalidraw.png)
+![Architecture diagram](assets/architecture.excalidraw.png)
 
 
 ## Terraform Resources
